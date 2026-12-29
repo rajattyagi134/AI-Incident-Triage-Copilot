@@ -1,5 +1,7 @@
 .env
 data/*_raw.xlsx
+data/sample_logs.json
+data/servicenow_incidents.xlsx
 .venv/
 __pycache__/
 *.py[cod]

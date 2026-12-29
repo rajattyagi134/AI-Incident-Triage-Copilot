@@ -110,7 +110,7 @@ Install and start Ollama separately, then pull the model and embedding model con
 
 ## Prepare local knowledge
 
-The included `data/servicenow_incidents.xlsx` contains 616 rows and can be ingested directly. Optional SOPs go in `data/sops/`. Ingestion replaces the local project collection by default; use `python -m rag.ingest --append` to preserve existing records and upsert the supplied files.
+Provide an authorized, PII-scrubbed ServiceNow export at `data/servicenow_incidents.xlsx` before ingestion; this local data file is intentionally excluded from Git. Optional SOPs go in `data/sops/`. Ingestion replaces the local project collection by default; use `python -m rag.ingest --append` to preserve existing records and upsert the supplied files.
 
 ```powershell
 python -m rag.scrub_pii
@@ -130,7 +130,7 @@ For the API, set a long random `SERVICENOW_WEBHOOK_TOKEN`. Send an `Authorizatio
 
 The UI offers **Resolve incident** and **Escalate to the suggested team** after triage. Resolution requires an operator to attest that service recovery was verified; with ServiceNow configured it updates the incident state and close notes. Set `SERVICENOW_RESOLVED_STATE` to the resolved state value used by your instance. Escalation appends work notes and changes the assignment group only when `SERVICENOW_GROUP_SYS_IDS` maps the suggested team name to that group's sys_id, for example `{"L2-App-Support":"<your-group-sys_id>"}`. Without a mapping, it reports that the escalation was noted but the assignment was not changed.
 
-Local demo mode uses `data/sample_logs.json`. To start the optional local OpenSearch node:
+Local demo mode can read a locally supplied `data/sample_logs.json`, which is intentionally excluded from Git. Without that file, configure OpenSearch or triage proceeds with an empty-log result. To start the optional local OpenSearch node:
 
 ```powershell
 docker compose up -d opensearch
