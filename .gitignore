@@ -1,0 +1,9 @@
+.env
+data/*_raw.xlsx
+.venv/
+__pycache__/
+*.py[cod]
+chroma_db/
+evals/latest_report.json
+.pytest_cache/
+.streamlit/secrets.toml
