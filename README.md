@@ -8,47 +8,9 @@ This repository currently performs **triage and dry-run only**. Approval invokes
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Operator[Operator] --> UI[Streamlit incident workspace]
-    SN[ServiceNow incident event] -->|Bearer token| API[FastAPI webhook]
-    UI -->|Incident form| Graph[LangGraph workflow]
-    API -->|Normalized incident| Graph
+The full resolution diagram is available as a scalable SVG. Select it to open the original vector diagram, then zoom without losing detail.
 
-    subgraph Investigation[Automated investigation]
-        Graph --> Logs[Log lookup node]
-        Logs --> OS[(OpenSearch)]
-        Logs -. demo fallback .-> Sample[data/sample_logs.json]
-        Graph --> Retrieve[Knowledge retrieval node]
-        Retrieve --> Dense[(Chroma dense search)]
-        Retrieve --> BM25[BM25 lexical search]
-        Dense --> Fuse[Reciprocal-rank fusion]
-        BM25 --> Fuse
-        Fuse --> Rerank[Cross-encoder reranker]
-        Rerank --> Diagnose[LLM diagnosis]
-        Logs --> Diagnose
-        Diagnose -. invokes .-> Model[Ollama or OpenAI]
-    end
-
-    Diagnose --> Gate{Safety gate and confidence >= 75?}
-    Gate -->|No| Escalate[Prepare L2 handoff]
-    Gate -->|Yes| Pause[Interrupt for human approval]
-    Pause --> Decision[Human approval UI or API]
-    Decision -->|Approve| DryRun[Read-only dry run]
-    Decision -->|Reject| Escalate
-    DryRun -->|Streamlit| Outcome[Operator chooses outcome]
-    Escalate -->|Streamlit| Outcome
-    DryRun -->|Webhook| Notes[Append result work notes]
-    Escalate -->|Webhook| Notes
-    Outcome -->|Verified recovery| Resolve[Resolve incident]
-    Outcome -->|Route to suggested team| Handoff[Escalate to L2]
-    Resolve -->|Optional configured integration| SN
-    Handoff -->|Optional notes and group mapping| SN
-    API -->|Decision endpoint resumes thread| Decision
-    Notes --> SN
-
-    Graph -. optional spans and metrics .-> Observe[LangSmith or Phoenix]
-```
+<a href="docs/architecture.svg"><img src="docs/architecture.svg" alt="Full ServiceNow AI Incident Triage Copilot architecture diagram" width="100%"></a>
 
 The workflow has two entry points: an operator submits an incident in Streamlit, or ServiceNow sends an authenticated event to FastAPI. Both use the same LangGraph investigation. OpenSearch is optional; demo mode reads the sample log file. The RAG path combines Chroma semantic candidates with BM25 lexical matches, merges ranks, and reranks the shortlist with the configured cross-encoder.
 
